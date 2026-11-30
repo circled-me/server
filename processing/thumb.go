@@ -22,7 +22,7 @@ func (t *thumb) requiresContent(asset *models.Asset) bool {
 
 func (t *thumb) process(asset *models.Asset, storage storage.StorageAPI) (status int, clean func()) {
 	thumbPath := asset.CreateThumbPath()
-	cmd := exec.Command("ffmpeg", "-y", "-i", storage.GetFullPath(asset.Path), "-vf", "scale=min(1280\\,iw):-1", "-ss", "00:00:00.000", "-vframes", "1", storage.GetFullPath(thumbPath))
+	cmd := exec.Command("ffmpeg", "-y", "-i", storage.GetFullPath(asset.Path), "-filter_complex", "scale=min(1280\\,iw):-1", "-frames:v", "1", storage.GetFullPath(thumbPath))
 	err := cmd.Run()
 	if err != nil {
 		log.Printf("Error creating thumbnail for asset %d, path:%s: %s", asset.ID, thumbPath, err.Error())
