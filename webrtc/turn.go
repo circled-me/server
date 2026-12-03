@@ -7,7 +7,7 @@ import (
 
 	"log"
 
-	"github.com/pion/turn/v2"
+	"github.com/pion/turn/v5"
 )
 
 const (
@@ -31,11 +31,11 @@ func (ts *TurnServer) Start() (err error) {
 
 	ts.server, err = turn.NewServer(turn.ServerConfig{
 		Realm: realm,
-		AuthHandler: func(username string, realm string, srcAddr net.Addr) ([]byte, bool) { // nolint: revive
-			if ts.AuthFunc(username) {
-				return turn.GenerateAuthKey(username, realm, username), true
+		AuthHandler: func(ra *turn.RequestAttributes) (userID string, key []byte, ok bool) {
+			if ts.AuthFunc(ra.Username) {
+				return ra.Username, turn.GenerateAuthKey(ra.Username, ra.Realm, ra.Username), true
 			}
-			return nil, false
+			return "", nil, false
 		},
 		// PacketConnConfigs is a list of UDP Listeners and the configuration around them
 		PacketConnConfigs: []turn.PacketConnConfig{
